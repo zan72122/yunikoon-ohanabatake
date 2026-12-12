@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ゆにこーんの おはなばたけ</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("screenshot") === "1") {
+        document.documentElement.classList.add("is-screenshot");
+      }
+      if (params.get("reducedMotion") === "1") {
+        document.documentElement.classList.add("is-reduced-motion");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loader" class="loader" aria-hidden="true">
+    <span class="loader-title">ゆにこーん</span>
+  </div>
+
+  <main class="stage" id="stage" aria-label="ゆにこーんの おはなばたけ">
+    <!-- Shared 16:9 cover+8% container for all 4 scenes -->
+    <div class="stage-frame scenes-frame" id="scenes-frame">
+      <!-- Scene 1: Cover / Rainbow Meadow -->
+      <section class="scene scene-1" id="scene-1" aria-label="ゆにこーん おはなばたけの おはなし">
+        <img
+          class="layer layer-scene"
+          id="s1-scene"
+          src="assets/s1-scene.webp"
+          alt="虹のかかる春の草原"
+          decoding="async"
+          fetchpriority="high"
+        >
+        <div class="cover-copy" id="s1-copy">
+          <h1 class="cover-title" data-qa-label="s1-title">ゆにこーん</h1>
+          <p class="cover-subtitle" data-qa-label="s1-body">おはなばたけの おはなし</p>
+        </div>
+        <img
+          class="layer layer-mid"
+          id="s1-mid"
+          src="assets/s1-mid.webp"
+          alt="丘の上のゆにこーん"
+          decoding="async"
+          fetchpriority="high"
+        >
+        <img
+          class="layer layer-near"
+          id="s1-near"
+          src="assets/s1-near.webp"
+          alt="手前の桜の枝と草"
+          decoding="async"
+          fetchpriority="high"
+        >
+      </section>
+
+      <!-- Scene 2: Pond -->
+      <section class="scene scene-2" id="scene-2" aria-label="いけ おみずが キラキラ ひかってる">
+        <img
+          class="layer layer-scene"
+          id="s2-scene"
+          src="assets/s2-scene.webp"
+          alt="虹のうつる池"
+          decoding="async"
+        >
+        <img
+          class="layer layer-mid"
+          id="s2-mid"
+          src="assets/s2-mid.webp"
+          alt="池の水を飲むゆにこーん"
+          decoding="async"
+        >
+        <img
+          class="layer layer-near"
+          id="s2-near"
+          src="assets/s2-near.webp"
+          alt="手前の葦と睡蓮の葉"
+          decoding="async"
+        >
+      </section>
+
+      <!-- Scene 3: Flower Hill -->
+      <section class="scene scene-3" id="scene-3" aria-label="おはなの おか ちょうちょが とんでるよ">
+        <img
+          class="layer layer-scene"
+          id="s3-scene"
+          src="assets/s3-scene.webp"
+          alt="色とりどりの花の丘と小道"
+          decoding="async"
+        >
+        <img
+          class="layer layer-mid"
+          id="s3-mid"
+          src="assets/s3-mid.webp"
+          alt="花畑を見つめるゆにこーん"
+          decoding="async"
+        >
+        <img
+          class="layer layer-near"
+          id="s3-near"
+          src="assets/s3-near.webp"
+          alt="舞い飛ぶ蝶と花びら"
+          decoding="async"
+        >
+      </section>
+
+      <!-- Scene 4: Starry Night Finale -->
+      <section class="scene scene-4" id="scene-4" aria-label="おやすみ ほしぞらが みまもってる">
+        <img
+          class="layer layer-scene"
+          id="s4-scene"
+          src="assets/s4-scene.webp"
+          alt="三日月と星空と虹の夜"
+          decoding="async"
+        >
+        <img
+          class="layer layer-mid"
+          id="s4-mid"
+          src="assets/s4-mid.webp"
+          alt="草むらで眠るゆにこーん"
+          decoding="async"
+        >
+        <img
+          class="layer layer-near"
+          id="s4-near"
+          src="assets/s4-near.webp"
+          alt="夜の花咲く木々の枝"
+          decoding="async"
+        >
+      </section>
+    </div>
+
+    <!-- Viewport-anchored copy pockets for Scenes 2, 3, 4 -->
+    <div class="copy-overlay" aria-live="polite">
+      <div class="scene-copy scene-copy-2" id="s2-copy">
+        <h2 class="scene-heading" data-qa-label="s2-heading">いけ</h2>
+        <p class="scene-body" data-qa-label="s2-body">おみずが キラキラ ひかってる</p>
+      </div>
+
+      <div class="scene-copy scene-copy-3" id="s3-copy">
+        <h2 class="scene-heading" data-qa-label="s3-heading">おはなの おか</h2>
+        <p class="scene-body" data-qa-label="s3-body">ちょうちょが とんでるよ</p>
+      </div>
+
+      <div class="scene-copy scene-copy-4" id="s4-copy">
+        <h2 class="scene-heading" data-qa-label="s4-heading">おやすみ</h2>
+        <p class="scene-body" data-qa-label="s4-body">ほしぞらが みまもってる</p>
+      </div>
+    </div>
+
+    <!-- Shared 16:9 transition effects layer (reeds portal & symmetric doors) -->
+    <div class="stage-frame fx-frame" id="fx-frame" aria-hidden="true">
+      <!-- Transition 1 -> 2: Forward zoom through Scene 2 reeds -->
+      <div class="fx-t12" id="fx-t12">
+        <div class="t12-veil" id="t12-veil"></div>
+        <img
+          class="layer t12-reeds"
+          id="t12-reeds"
+          src="assets/s2-near.webp"
+          alt=""
+          decoding="async"
+        >
+      </div>
+
+      <!-- Transition 3 -> 4: Symmetric flowering branch doors -->
+      <div class="fx-t34" id="fx-t34">
+        <div class="door-leaf door-backing-wrap" id="door-backing-wrap-left">
+          <div class="door-backing door-backing-left" id="door-backing-left"></div>
+        </div>
+        <div class="door-leaf door-backing-wrap" id="door-backing-wrap-right">
+          <div class="door-backing door-backing-right" id="door-backing-right"></div>
+        </div>
+        <div class="door-leaf door-branch-wrap" id="door-left">
+          <img
+            class="layer door-img"
+            src="assets/s4-near-left.webp"
+            alt=""
+            decoding="async"
+          >
+        </div>
+        <div class="door-leaf door-branch-wrap" id="door-right">
+          <img
+            class="layer door-img"
+            src="assets/s4-near-right.webp"
+            alt=""
+            decoding="async"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Transition 2 -> 3: One-directional horizontal tracking watercolor curtain -->
+    <div class="fx-t23" id="fx-t23" aria-hidden="true">
+      <div class="t23-curtain" id="t23-curtain"></div>
+    </div>
+
+    <!-- Fixed minimal chrome (hidden at p=0; max 3 elements total) -->
+    <header class="hud" id="hud">
+      <span class="hud-wordmark" data-qa-label="hud-wordmark">ゆにこーん</span>
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="btn-restart" data-qa-label="hud-restart">はじめから</button>
+        <button type="button" class="hud-btn" id="btn-sound" aria-pressed="false" data-qa-label="hud-sound">おと オフ</button>
+      </div>
+    </header>
+  </main>
+
+  <!-- Scroll spacer (~150dvh per scene x 4 = 600dvh) -->
+  <div class="scroll-spacer" id="scroll-spacer" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
