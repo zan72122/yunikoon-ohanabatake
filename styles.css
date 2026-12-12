@@ -1,0 +1,484 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font-book: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "BIZ UDPGothic", "Noto Sans CJK JP", "Meiryo", sans-serif;
+  --paper-cream: #efe8d8;
+  --ink-s1: #3f2e3a;
+  --ink-s1-sub: #4f3d48;
+  --ink-s2: #2b4138;
+  --ink-s2-sub: #385046;
+  --ink-s3: #493338;
+  --ink-s3-sub: #5a4146;
+  --ink-s4: #faf4e4;
+  --ink-s4-sub: #f0e8d5;
+  --door-twilight-deep: #243045;
+  --door-twilight-edge: #354155;
+  --hud-ink-day: #4a3c35;
+  --hud-bg-day: rgba(244, 238, 224, 0.72);
+  --hud-border-day: rgba(74, 60, 53, 0.18);
+  --hud-ink-night: #f3ecd9;
+  --hud-bg-night: rgba(30, 46, 72, 0.56);
+  --hud-border-night: rgba(243, 236, 217, 0.24);
+}
+
+html {
+  background-color: var(--paper-cream);
+  color: var(--ink-s1);
+  font-family: var(--font-book);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--paper-cream);
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+
+/* Scroll height spacer: 4 scenes x ~150dvh = 600dvh */
+.scroll-spacer {
+  position: relative;
+  width: 100%;
+  height: 600vh;
+  height: 600dvh;
+  pointer-events: none;
+}
+
+/* Fixed viewport stage */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--paper-cream);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Shared 16:9 cover container with ~8% overscan */
+.stage-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(108vw, calc(108vh * 16 / 9));
+  height: max(108vh, calc(108vw * 9 / 16));
+  width: max(108vw, calc(108dvh * 16 / 9));
+  height: max(108dvh, calc(108vw * 9 / 16));
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform;
+}
+
+.scenes-frame {
+  z-index: 10;
+}
+
+.fx-frame {
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Individual scene wrapper filling the 16:9 frame */
+.scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  contain: layout style;
+}
+
+.scene-1 {
+  visibility: visible;
+}
+
+/* Registered image layers inside the shared 16:9 frame */
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.layer-scene {
+  z-index: 1;
+}
+
+.layer-mid {
+  z-index: 3;
+}
+
+.layer-near {
+  z-index: 4;
+}
+
+/* Scene 1 giant cover title sandwiched between s1-scene (z=1) and s1-mid (z=3) / s1-near (z=4) */
+.cover-copy {
+  position: absolute;
+  z-index: 2;
+  top: 15.5%;
+  left: 50%;
+  width: min(88vw, 100%);
+  transform: translate3d(-50%, 0, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.cover-title {
+  width: fit-content;
+  font-size: clamp(3.5rem, min(11vw, 18dvh), 11rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  color: var(--ink-s1);
+  white-space: nowrap;
+}
+
+.cover-subtitle {
+  width: fit-content;
+  margin-top: clamp(0.65rem, min(1.8vw, 2.6dvh), 1.6rem);
+  font-size: clamp(1.05rem, min(2.3vw, 3.6dvh), 2rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.14em;
+  color: var(--ink-s1-sub);
+  white-space: nowrap;
+}
+
+/* Viewport-anchored copy pockets for Scenes 2, 3, 4 */
+.copy-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.scene-copy {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.45rem, min(1.1vw, 1.8dvh), 1rem);
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.scene-heading {
+  width: fit-content;
+  font-size: clamp(2.1rem, min(5.4vw, 8.6dvh), 4.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.scene-body {
+  width: fit-content;
+  font-size: clamp(1rem, min(2.1vw, 3.3dvh), 1.75rem);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Scene 2 copy pocket: upper-left calm sky clear of rainbow and reeds */
+.scene-copy-2 {
+  top: clamp(4.2rem, 11dvh, 6.2rem);
+  left: clamp(2rem, 6.5vw, 5.5rem);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.scene-copy-2 .scene-heading {
+  color: var(--ink-s2);
+}
+
+.scene-copy-2 .scene-body {
+  color: var(--ink-s2-sub);
+}
+
+/* Scene 3 copy pocket: upper-left calm warm sky clear of butterflies and hills */
+.scene-copy-3 {
+  top: clamp(4.2rem, 10dvh, 5.8rem);
+  left: clamp(2rem, 7vw, 6rem);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.scene-copy-3 .scene-heading {
+  color: var(--ink-s3);
+}
+
+.scene-copy-3 .scene-body {
+  color: var(--ink-s3-sub);
+}
+
+/* Scene 4 copy pocket: high twilight indigo sky clear of branches, moon, and rainbow */
+.scene-copy-4 {
+  top: clamp(3.6rem, 8.5dvh, 5.2rem);
+  left: clamp(5rem, 23vw, 19rem);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.scene-copy-4 .scene-heading {
+  color: var(--ink-s4);
+}
+
+.scene-copy-4 .scene-body {
+  color: var(--ink-s4-sub);
+}
+
+/* Transition 1 -> 2: Forward zoom through Scene 2 reeds */
+.fx-t12 {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.t12-veil {
+  position: absolute;
+  inset: -6%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    #dfe5d1 0%,
+    #b7c4a0 48%,
+    #7f916c 100%
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+
+.t12-reeds {
+  z-index: 2;
+  opacity: 0;
+}
+
+/* Transition 2 -> 3: One-directional horizontal tracking watercolor wipe */
+.fx-t23 {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.t23-curtain {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  left: 0;
+  width: 144vw;
+  background: linear-gradient(
+    90deg,
+    rgba(241, 234, 217, 0) 0%,
+    rgba(241, 234, 217, 0.92) 7%,
+    #f1ead9 12%,
+    #ece4d1 50%,
+    #f1ead9 88%,
+    rgba(241, 234, 217, 0.92) 93%,
+    rgba(241, 234, 217, 0) 100%
+  );
+  transform: translate3d(110vw, 0, 0);
+  will-change: transform;
+}
+
+/* Transition 3 -> 4: Symmetric flowering branch doors */
+.fx-t34 {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.door-backing-wrap {
+  z-index: 1;
+}
+
+.door-branch-wrap {
+  z-index: 2;
+}
+
+.door-img {
+  z-index: 2;
+}
+
+.door-backing {
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  width: 66%;
+  will-change: opacity;
+}
+
+.door-backing-left {
+  left: -62.5%;
+  background: linear-gradient(
+    90deg,
+    var(--door-twilight-deep) 0%,
+    var(--door-twilight-deep) 88%,
+    var(--door-twilight-edge) 97%,
+    rgba(53, 65, 85, 0) 100%
+  );
+}
+
+.door-backing-right {
+  right: -62.5%;
+  background: linear-gradient(
+    270deg,
+    var(--door-twilight-deep) 0%,
+    var(--door-twilight-deep) 88%,
+    var(--door-twilight-edge) 97%,
+    rgba(53, 65, 85, 0) 100%
+  );
+}
+
+/* Minimal fixed HUD chrome (hidden completely at p=0; 3 elements total) */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(0.85rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.75rem max(1.25rem, env(safe-area-inset-left));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: color 220ms ease;
+}
+
+.hud.is-visible {
+  visibility: visible;
+}
+
+.hud-wordmark {
+  display: inline-block;
+  width: fit-content;
+  font-size: clamp(0.85rem, 1.3vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hud-ink-day);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--hud-bg-day);
+  border: 1px solid var(--hud-border-day);
+  pointer-events: auto;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-book);
+  font-size: clamp(0.78rem, 1.15vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--hud-ink-day);
+  background-color: var(--hud-bg-day);
+  border: 1px solid var(--hud-border-day);
+  border-radius: 999px;
+  padding: 0.38rem 0.85rem;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  background-color: rgba(244, 238, 224, 0.94);
+  outline: 2px solid rgba(74, 60, 53, 0.38);
+  outline-offset: 2px;
+}
+
+.hud.is-night .hud-wordmark,
+.hud.is-night .hud-btn {
+  color: var(--hud-ink-night);
+  background-color: var(--hud-bg-night);
+  border-color: var(--hud-border-night);
+}
+
+.hud.is-night .hud-btn:hover,
+.hud.is-night .hud-btn:focus-visible {
+  background-color: rgba(30, 46, 72, 0.82);
+  outline-color: rgba(243, 236, 217, 0.45);
+}
+
+/* Lightweight initial loader */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--paper-cream);
+  transition: opacity 320ms ease, visibility 320ms ease;
+}
+
+.loader-title {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-s1);
+}
+
+.loader.is-hidden,
+html.is-screenshot .loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: none;
+}
+
+/* Reduced motion CSS safeguards */
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .hud,
+  .hud-btn {
+    transition: none;
+  }
+}
+
+html.is-reduced-motion .loader,
+html.is-reduced-motion .hud,
+html.is-reduced-motion .hud-btn {
+  transition: none;
+}
